@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2f30">
+<title>FrameFit Live</title>
+<meta name="description" content="Try on glasses live with your phone camera. A Lensora Solutions prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--or:#ff7a3d;--teal:#0c2f30;--sea:#86d3c3}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000;color:#111;font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#app{position:fixed;inset:0}
+#view{position:absolute;inset:0;overflow:hidden;background:#e9e7e3}
+#view.mirror{transform:scaleX(-1)}
+#video,#photo{position:absolute;max-width:none;display:block}
+#video{object-fit:cover;width:100%;height:100%;left:0;top:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));pointer-events:none}
+/* start screen */
+#start{position:absolute;inset:0;z-index:20;background:var(--teal);color:#e7f2ef;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 24px calc(32px + env(safe-area-inset-bottom))}
+#start .hero{position:absolute;left:0;right:0;top:0;height:44%;background:radial-gradient(ellipse at 50% 60%,#1d5a59,#0c2f30 70%);display:grid;place-items:center;overflow:hidden}
+#start .hero img{max-height:78%;max-width:70%;border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.45);transform:rotate(-4deg)}
+#start small{color:var(--sea);font-weight:600;font-size:14px}
+#start h1{font:800 40px/1.02 Manrope,sans-serif;margin:6px 0 10px;color:#fff}
+#start p{margin:0 0 22px;color:#b9d6cf;font-size:15.5px;max-width:420px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;height:54px;border-radius:27px;background:var(--or);color:#fff;font:700 16px Manrope,sans-serif}
+.link{margin-top:14px;color:#e7f2ef;text-decoration:underline;font-size:15px;align-self:flex-start;min-height:44px}
+#msg{color:#ffd2bd;font-size:14px;margin-top:6px;min-height:20px}
+/* live ui */
+.ui{position:absolute;inset:0;z-index:5;pointer-events:none}
+.ui>*{pointer-events:auto}
+.top{position:absolute;left:0;right:0;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.ib{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.ib svg{width:20px;height:20px}
+.ib.on svg{fill:#e5484d;stroke:#e5484d}
+.chip{font:600 12.5px Inter;background:rgba(255,255,255,.9);padding:8px 12px;border-radius:20px;display:flex;align-items:center;gap:7px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#d59a2b}
+.chip.ok i{background:#18a88f;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.side{position:absolute;right:14px;top:calc(72px + env(safe-area-inset-top));display:grid;gap:12px}
+.faces{position:absolute;left:14px;top:calc(72px + env(safe-area-inset-top));display:none;gap:10px}
+.faces.on{display:grid}
+.faces button{width:42px;height:42px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.2)}
+.faces button.on{box-shadow:0 0 0 3px var(--or),0 2px 8px rgba(0,0,0,.2)}
+.faces img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.shade{position:absolute;left:0;right:0;bottom:0;height:230px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6));pointer-events:none}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.fit{display:flex;justify-content:center;margin-bottom:12px}
+.fit div{display:flex;background:rgba(255,255,255,.9);border-radius:18px;padding:3px}
+.fit button{font:600 12.5px Inter;padding:7px 12px;border-radius:15px;min-height:32px}
+.fit button.on{background:#111;color:#fff}
+.car{display:flex;gap:10px;justify-content:center;align-items:center;height:72px;margin-bottom:12px}
+.th{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;overflow:hidden;transition:all .25s;flex:none}
+.th img{width:44px;height:28px;object-fit:contain;mix-blend-mode:multiply}
+.th.on{width:68px;height:68px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.th.on img{width:58px;height:36px}
+.info{display:flex;align-items:center;gap:12px;color:#fff}
+.info div{flex:1}
+.info b{display:block;font:800 20px Manrope,sans-serif}
+.info span{font-size:13px;opacity:.9}
+.shot{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.45);display:grid;place-items:center;flex:none}
+.shot svg{width:24px;height:24px}
+.hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(17,17,17,.75);color:#fff;font:600 14px Inter;padding:10px 16px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.hint.on{opacity:1}
+#load{position:absolute;inset:0;z-index:15;display:none;place-items:center;background:rgba(12,47,48,.92);color:#e7f2ef;text-align:center;padding:30px}
+#load.on{display:grid}
+#load b{display:block;font:800 22px Manrope;margin-bottom:6px;color:#fff}
+#snap{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#snap.on{display:flex}
+#snap img{max-width:100%;max-height:70vh;border-radius:18px}
+#snap .row{display:flex;gap:10px;width:100%;max-width:420px}
+#snap .row>*{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font:700 15px Manrope;text-decoration:none}
+.w{background:#fff;color:#111}.o{background:var(--or);color:#fff}.g{box-shadow:inset 0 0 0 1.5px #fff;color:#fff}
+.note{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.7);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="view"><video id="video" playsinline muted></video><img id="photo" alt="Sample face photo" hidden><canvas id="gl"></canvas></div>
+
+ <div class="ui" id="ui" hidden>
+  <div class="top">
+   <button class="ib" id="back" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <span class="chip" id="status"><i></i><span>Looking for your face…</span></span>
+   <span style="width:44px"></span>
+  </div>
+  <div class="faces" id="faces"></div>
+  <div class="side">
+   <button class="ib" id="fav" aria-label="Save to favourites"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+   <button class="ib" id="fitBtn" aria-label="Change fit"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg></button>
+  </div>
+  <div class="hint" id="hint">Swipe or tap a frame to switch</div>
+  <div class="shade"></div>
+  <div class="bottom">
+   <div class="fit" id="fit" hidden><div></div></div>
+   <div class="car" id="car"></div>
+   <div class="info"><div><b id="name"></b><span id="sub"></span></div>
+    <button class="shot" id="shot" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+  </div>
+ </div>
+
+ <div id="start">
+  <div class="hero"><img src="assets/frame1.jpg" alt="Aurel browline frame"></div>
+  <small>Lensora Solutions · FrameFit</small>
+  <h1>Try on frames, live</h1>
+  <p>Point your front camera at your face and swipe through five frames, sized true to scale. Your camera image stays on this phone and is never uploaded.</p>
+  <button class="big" id="go">Start camera</button>
+  <button class="link" id="demo">No camera? Try with a sample photo</button>
+  <div id="msg" role="status"></div>
+ </div>
+
+ <div id="load" role="status"><div><b>Getting the try-on ready</b><span id="loadTxt">Loading face tracking…</span></div></div>
+
+ <div id="snap"><img id="snapImg" alt="Your try-on photo"><div class="row"><a class="w" id="save" download="framefit.jpg" href="#">Save</a><button class="o" id="share">Share</button><button class="g" id="snapClose">Close</button></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="frames.js?v=3"></script>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
