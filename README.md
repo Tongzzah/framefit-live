@@ -4,6 +4,8 @@ Live virtual glasses try-on with the phone's front camera. A Lensora Solutions p
 
 - Face tracking: Google MediaPipe Face Landmarker (runs on the phone, nothing is uploaded)
 - 3D frames: Three.js, five frames sized true to scale (assumes a 63 mm pupillary distance)
+- Compare: see two frames side by side on your face, then keep the one you like
+- Where to buy: stock at five sample outlets, sorted by distance if you share your location, with Google Maps directions
 - No camera? Tap "Try with a sample photo" on the start screen
 
 ## Files
@@ -29,7 +31,7 @@ Live virtual glasses try-on with the phone's front camera. A Lensora Solutions p
 
 1. Open the address in Chrome (Android) or Safari (iPhone).
 2. Tap **Start camera** and allow camera access.
-3. Tap or swipe through the frames. The ruler button changes the fit; the camera button saves a photo.
+3. Tap or swipe through the frames. The side buttons save a favourite, open **Compare**, show **where to buy**, and change the fit. The camera button saves a photo.
 
 The first load downloads about 4 MB of face-tracking files, so test it once on the venue's Wi-Fi before presenting.
 

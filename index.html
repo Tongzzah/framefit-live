@@ -78,11 +78,52 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 #snap .row>*{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font:700 15px Manrope;text-decoration:none}
 .w{background:#fff;color:#111}.o{background:var(--or);color:#fff}.g{box-shadow:inset 0 0 0 1.5px #fff;color:#fff}
 .note{position:absolute;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.7);pointer-events:none}
+/* compare */
+#view.cmp>video,#view.cmp>img{visibility:hidden}
+#panes{position:absolute;left:0;right:0;top:0}
+.pane{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#e9e7e3}
+.pane+.pane{left:50%;border-left:2px solid #fff}
+.pane video,.pane img{position:absolute;max-width:none;display:block}
+#cmp .ab{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));display:flex;pointer-events:none}
+#cmp .ab span{flex:1;text-align:center}
+#cmp .ab b{display:inline-block;font:800 13px Manrope;background:#fff;border-radius:14px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#cmp .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two div{border-radius:14px;background:#f4f4f2;padding:10px 12px}
+.two b{display:block;font:800 16px Manrope}
+.two span{display:block;font-size:12.5px;color:#555;line-height:1.4}
+.lab{font:700 12px Inter;color:#777;margin:12px 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;padding:8px 12px;border-radius:12px;font:600 13px Inter;box-shadow:inset 0 0 0 1px #ddd;min-height:36px}
+.chips button.on{background:#111;color:#fff;box-shadow:none}
+.btns{display:flex;gap:10px;margin-top:14px}
+.btns button{flex:1;height:46px;border-radius:23px;font:700 14.5px Manrope}
+.pri{background:#111;color:#fff}.gh{box-shadow:inset 0 0 0 1.5px #111}
+/* stores sheet */
+#stores{position:absolute;left:0;right:0;bottom:0;z-index:12;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);max-height:72%;overflow:auto}
+#stores .grab{width:40px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 12px}
+.sh{display:flex;align-items:flex-start;gap:10px}
+.sh div{flex:1}
+.sh b{display:block;font:800 18px Manrope}
+.sh span{font-size:12.5px;color:#777}
+.x{width:40px;height:40px;border-radius:50%;background:#f1f1ef;font-size:20px;line-height:1}
+.geo{margin:12px 0 4px;min-height:40px;padding:0 14px;border-radius:20px;box-shadow:inset 0 0 0 1.5px #111;font:600 13px Inter;display:flex;align-items:center;gap:8px}
+.geo svg{width:16px;height:16px}
+#geoMsg{font-size:12.5px;color:#a2471e;min-height:4px}
+.srow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+.srow div{flex:1}
+.srow b{display:block;font:700 14.5px Manrope}
+.srow span{font-size:12.5px;color:#777}
+.srow em{font-style:normal;font:700 11.5px Inter;padding:4px 9px;border-radius:10px;white-space:nowrap}
+.srow em.s2{background:#e3f4ec;color:#16794f}.srow em.s1{background:#fff1dc;color:#9a5b00}.srow em.s0{background:#f1f1f1;color:#888}
+.srow a{font:700 12.5px Manrope;color:#fff;background:#111;padding:8px 12px;border-radius:16px;text-decoration:none;white-space:nowrap}
+.avail{display:inline-flex;align-items:center;gap:6px;margin-top:3px;font:600 12.5px Inter;color:#fff;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:12px;min-height:28px}
+.avail i{width:7px;height:7px;border-radius:50%;background:#4ad19a}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="view"><video id="video" playsinline muted></video><img id="photo" alt="Sample face photo" hidden><canvas id="gl"></canvas></div>
+ <div id="view"><video id="video" playsinline muted></video><img id="photo" alt="Sample face photo" hidden><div id="panes" hidden><div class="pane"><video playsinline muted></video><img alt="" hidden></div><div class="pane"><video playsinline muted></video><img alt="" hidden></div></div><canvas id="gl"></canvas></div>
 
  <div class="ui" id="ui" hidden>
   <div class="top">
@@ -93,6 +134,8 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
   <div class="faces" id="faces"></div>
   <div class="side">
    <button class="ib" id="fav" aria-label="Save to favourites"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+   <button class="ib" id="cmpBtn" aria-label="Compare two frames"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="3" y="5" width="7.5" height="14" rx="2"/><rect x="13.5" y="5" width="7.5" height="14" rx="2"/></svg></button>
+   <button class="ib" id="storeBtn" aria-label="Where to buy"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
    <button class="ib" id="fitBtn" aria-label="Change fit"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg></button>
   </div>
   <div class="hint" id="hint">Swipe or tap a frame to switch</div>
@@ -100,9 +143,25 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
   <div class="bottom">
    <div class="fit" id="fit" hidden><div></div></div>
    <div class="car" id="car"></div>
-   <div class="info"><div><b id="name"></b><span id="sub"></span></div>
+   <div class="info"><div><b id="name"></b><span id="sub"></span><br><button class="avail" id="avail"><i></i><span id="availTxt"></span></button></div>
     <button class="shot" id="shot" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
   </div>
+ </div>
+
+ <div class="ui" id="cmp" hidden>
+  <div class="top"><button class="ib" id="cmpBack" aria-label="Back to try-on"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="chip">Compare</span><span style="width:44px"></span></div>
+  <div class="ab"><span><b>A</b></span><span><b>B</b></span></div>
+  <div class="panel" id="cmpPanel">
+   <div class="two"><div id="cA"></div><div id="cB"></div></div>
+   <p class="lab">Swap frame B</p><div class="chips" id="cmpChips"></div>
+   <div class="btns"><button class="pri" id="keepA">Keep A</button><button class="gh" id="keepB">Keep B</button></div>
+  </div>
+ </div>
+
+ <div id="stores" hidden><div class="grab"></div>
+  <div class="sh"><div><b id="stTitle"></b><span>Sample stock data for the prototype</span></div><button class="x" id="stClose" aria-label="Close">×</button></div>
+  <button class="geo" id="geo"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>Use my location to sort by distance</button>
+  <p id="geoMsg"></p><div id="stList"></div>
  </div>
 
  <div id="start">
@@ -121,7 +180,7 @@ button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="frames.js?v=3"></script>
-<script type="module" src="app.js?v=3"></script>
+<script src="frames.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
